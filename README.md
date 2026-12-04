@@ -23,3 +23,7 @@ are intentionally outside this public skill.
 A two-node, 16-rank C550 AllReduce run also verified IB/GDRDMA. See
 [RDMA setup](references/rdma.md) and the
 [sanitized measurements](references/c550-rdma-measurements-2026-12-04.md).
+
+Experimental Flash 1017 model and cache integration boundaries are recorded in
+[the compatibility notes](references/flash1017-compatibility.md). Joint P/D,
+speculative decoding and cache-restore acceptance remain pending.

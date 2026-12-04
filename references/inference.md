@@ -45,3 +45,10 @@ Verify GPU enumeration, a small GPU tensor operation with synchronization,
 then a short generated response from the requested checkpoint. Only then test
 long context, concurrency and advanced caching/speculative features. Record
 failures rather than automatically changing dtype or checkpoint to claim a pass.
+
+## Flash 1017 integration evidence
+
+When diagnosing quantized Flash 1017, shared CPU Engram, FP8 KV decode or low-ratio
+DirectLinker pools, read [the compatibility observations](flash1017-compatibility.md).
+They distinguish vendor-image backport tests from framework-branch and joint
+P/D/cache acceptance. They do not supersede the requested precision or features.
