@@ -99,6 +99,10 @@ Use a non-generating readiness endpoint where the installed worker provides
 one. In the tested runtime, `/ready` stayed available while busy, whereas
 `/health` could perform a synthetic generation and time out. Preserve worker
 readiness checks rather than replacing them with frontend-only liveness.
+The native router can also return 200 from `/health` before background P/D
+worker registration completes. In the tested build, an empty pool returned
+503 from `/readiness`; admit traffic only after the required healthy worker
+roles are registered. Verify these endpoints against the installed version.
 
 ## Validation and release boundaries
 
