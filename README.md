@@ -19,3 +19,7 @@ on one eight-C550 system. See the [measured baseline](references/c550-measuremen
 for samples, conditions and limitations. These observations are not universal
 hardware guarantees or model-inference measurements. Site addresses, allocation IDs and credentials
 are intentionally outside this public skill.
+
+A two-node, 16-rank C550 AllReduce run also verified IB/GDRDMA. See
+[RDMA setup](references/rdma.md) and the
+[sanitized measurements](references/c550-rdma-measurements-2026-12-04.md).

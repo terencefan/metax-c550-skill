@@ -1,0 +1,519 @@
+{
+  "date": "2026-12-04",
+  "nodes": 2,
+  "gpus_per_node": 8,
+  "world_size": 16,
+  "gpu": "MetaX C550 64GB",
+  "cpu": "Hygon 7491",
+  "allocated_memory_GiB_per_node": 1440,
+  "torch": "2.10.0+metax3.10.0.4.dsv41",
+  "operation": "FP32 AllReduce",
+  "warmup_iterations": 3,
+  "timed_iterations": 10,
+  "transport_evidence": [
+    "MCCL_NET=IB",
+    "NET/IB: xscale_0:1/RoCE xscale_1:1/RoCE xscale_2:1/RoCE xscale_3:1/RoCE",
+    "Using network IB",
+    "cross-node channels via NET/IB/.../GDRDMA"
+  ],
+  "correctness": "Expected sum checked at first and last tensor elements before timing; not full-buffer validation",
+  "counter_limitation": "Standard xscale sysfs byte counters were unavailable",
+  "ranks": [
+    {
+      "rank": 0,
+      "local_rank": 0,
+      "node": "node-0",
+      "records": [
+        {
+          "bytes_per_rank": 1048576,
+          "median_seconds": 0.0003578951582312584,
+          "algorithm_GBps": 2.929841256255413,
+          "conventional_bus_GBps": 5.493452355478899
+        },
+        {
+          "bytes_per_rank": 16777216,
+          "median_seconds": 0.0007305331528186798,
+          "algorithm_GBps": 22.965714745822286,
+          "conventional_bus_GBps": 43.06071514841678
+        },
+        {
+          "bytes_per_rank": 134217728,
+          "median_seconds": 0.0030366694554686546,
+          "algorithm_GBps": 44.1989916809322,
+          "conventional_bus_GBps": 82.87310940174788
+        },
+        {
+          "bytes_per_rank": 268435456,
+          "median_seconds": 0.005633470602333546,
+          "algorithm_GBps": 47.650103275378115,
+          "conventional_bus_GBps": 89.34394364133396
+        }
+      ]
+    },
+    {
+      "rank": 1,
+      "local_rank": 1,
+      "node": "node-0",
+      "records": [
+        {
+          "bytes_per_rank": 1048576,
+          "median_seconds": 0.0003196354955434799,
+          "algorithm_GBps": 3.2805367821151843,
+          "conventional_bus_GBps": 6.1510064664659705
+        },
+        {
+          "bytes_per_rank": 16777216,
+          "median_seconds": 0.0007400345057249069,
+          "algorithm_GBps": 22.670856386035325,
+          "conventional_bus_GBps": 42.507855723816235
+        },
+        {
+          "bytes_per_rank": 134217728,
+          "median_seconds": 0.003025866113603115,
+          "algorithm_GBps": 44.35679668595031,
+          "conventional_bus_GBps": 83.16899378615683
+        },
+        {
+          "bytes_per_rank": 268435456,
+          "median_seconds": 0.005628126673400402,
+          "algorithm_GBps": 47.69534724025972,
+          "conventional_bus_GBps": 89.42877607548698
+        }
+      ]
+    },
+    {
+      "rank": 2,
+      "local_rank": 2,
+      "node": "node-0",
+      "records": [
+        {
+          "bytes_per_rank": 1048576,
+          "median_seconds": 0.00035157985985279083,
+          "algorithm_GBps": 2.9824689060375835,
+          "conventional_bus_GBps": 5.592129198820469
+        },
+        {
+          "bytes_per_rank": 16777216,
+          "median_seconds": 0.0007476992905139923,
+          "algorithm_GBps": 22.438453818067433,
+          "conventional_bus_GBps": 42.072100908876436
+        },
+        {
+          "bytes_per_rank": 134217728,
+          "median_seconds": 0.002994956448674202,
+          "algorithm_GBps": 44.81458421855019,
+          "conventional_bus_GBps": 84.0273454097816
+        },
+        {
+          "bytes_per_rank": 268435456,
+          "median_seconds": 0.005546935833990574,
+          "algorithm_GBps": 48.39346695793347,
+          "conventional_bus_GBps": 90.73775054612526
+        }
+      ]
+    },
+    {
+      "rank": 3,
+      "local_rank": 3,
+      "node": "node-0",
+      "records": [
+        {
+          "bytes_per_rank": 1048576,
+          "median_seconds": 0.00031140074133872986,
+          "algorithm_GBps": 3.367288065828331,
+          "conventional_bus_GBps": 6.3136651234281205
+        },
+        {
+          "bytes_per_rank": 16777216,
+          "median_seconds": 0.0007036756724119186,
+          "algorithm_GBps": 23.842256678413246,
+          "conventional_bus_GBps": 44.704231272024835
+        },
+        {
+          "bytes_per_rank": 134217728,
+          "median_seconds": 0.00295460969209671,
+          "algorithm_GBps": 45.42655104632574,
+          "conventional_bus_GBps": 85.17478321186077
+        },
+        {
+          "bytes_per_rank": 268435456,
+          "median_seconds": 0.005535786971449852,
+          "algorithm_GBps": 48.49092954342774,
+          "conventional_bus_GBps": 90.92049289392702
+        }
+      ]
+    },
+    {
+      "rank": 4,
+      "local_rank": 4,
+      "node": "node-0",
+      "records": [
+        {
+          "bytes_per_rank": 1048576,
+          "median_seconds": 0.00031450577080249786,
+          "algorithm_GBps": 3.3340437516438475,
+          "conventional_bus_GBps": 6.251332034332214
+        },
+        {
+          "bytes_per_rank": 16777216,
+          "median_seconds": 0.000749741680920124,
+          "algorithm_GBps": 22.377328654597516,
+          "conventional_bus_GBps": 41.95749122737034
+        },
+        {
+          "bytes_per_rank": 134217728,
+          "median_seconds": 0.0030091889202594757,
+          "algorithm_GBps": 44.602626008747464,
+          "conventional_bus_GBps": 83.62992376640149
+        },
+        {
+          "bytes_per_rank": 268435456,
+          "median_seconds": 0.005593936890363693,
+          "algorithm_GBps": 47.98685813964331,
+          "conventional_bus_GBps": 89.9753590118312
+        }
+      ]
+    },
+    {
+      "rank": 5,
+      "local_rank": 5,
+      "node": "node-0",
+      "records": [
+        {
+          "bytes_per_rank": 1048576,
+          "median_seconds": 0.0003200359642505646,
+          "algorithm_GBps": 3.276431767459242,
+          "conventional_bus_GBps": 6.143309563986079
+        },
+        {
+          "bytes_per_rank": 16777216,
+          "median_seconds": 0.0007332032546401024,
+          "algorithm_GBps": 22.88208064247506,
+          "conventional_bus_GBps": 42.90390120464074
+        },
+        {
+          "bytes_per_rank": 134217728,
+          "median_seconds": 0.0029489435255527496,
+          "algorithm_GBps": 45.51383464518611,
+          "conventional_bus_GBps": 85.33843995972396
+        },
+        {
+          "bytes_per_rank": 268435456,
+          "median_seconds": 0.005480951629579067,
+          "algorithm_GBps": 48.976067322202525,
+          "conventional_bus_GBps": 91.83012622912973
+        }
+      ]
+    },
+    {
+      "rank": 6,
+      "local_rank": 6,
+      "node": "node-0",
+      "records": [
+        {
+          "bytes_per_rank": 1048576,
+          "median_seconds": 0.00035325437784194946,
+          "algorithm_GBps": 2.9683312246710396,
+          "conventional_bus_GBps": 5.565621046258199
+        },
+        {
+          "bytes_per_rank": 16777216,
+          "median_seconds": 0.0007522432133555412,
+          "algorithm_GBps": 22.302914406049144,
+          "conventional_bus_GBps": 41.81796451134215
+        },
+        {
+          "bytes_per_rank": 134217728,
+          "median_seconds": 0.002911006100475788,
+          "algorithm_GBps": 46.10698959994032,
+          "conventional_bus_GBps": 86.4506054998881
+        },
+        {
+          "bytes_per_rank": 268435456,
+          "median_seconds": 0.005411130376160145,
+          "algorithm_GBps": 49.608018535766206,
+          "conventional_bus_GBps": 93.01503475456164
+        }
+      ]
+    },
+    {
+      "rank": 7,
+      "local_rank": 7,
+      "node": "node-0",
+      "records": [
+        {
+          "bytes_per_rank": 1048576,
+          "median_seconds": 0.0003209169954061508,
+          "algorithm_GBps": 3.2674367983313815,
+          "conventional_bus_GBps": 6.12644399687134
+        },
+        {
+          "bytes_per_rank": 16777216,
+          "median_seconds": 0.0007377741858363152,
+          "algorithm_GBps": 22.74031312302142,
+          "conventional_bus_GBps": 42.638087105665164
+        },
+        {
+          "bytes_per_rank": 134217728,
+          "median_seconds": 0.0030175913125276566,
+          "algorithm_GBps": 44.47843133786523,
+          "conventional_bus_GBps": 83.39705875849731
+        },
+        {
+          "bytes_per_rank": 268435456,
+          "median_seconds": 0.0055824024602770805,
+          "algorithm_GBps": 48.086009188716986,
+          "conventional_bus_GBps": 90.16126722884435
+        }
+      ]
+    },
+    {
+      "rank": 8,
+      "local_rank": 0,
+      "node": "node-1",
+      "records": [
+        {
+          "bytes_per_rank": 1048576,
+          "median_seconds": 0.0003235992044210434,
+          "algorithm_GBps": 3.2403540727982456,
+          "conventional_bus_GBps": 6.07566388649671
+        },
+        {
+          "bytes_per_rank": 16777216,
+          "median_seconds": 0.0006818650290369987,
+          "algorithm_GBps": 24.60489288282542,
+          "conventional_bus_GBps": 46.134174155297664
+        },
+        {
+          "bytes_per_rank": 134217728,
+          "median_seconds": 0.0029849056154489517,
+          "algorithm_GBps": 44.965484772895465,
+          "conventional_bus_GBps": 84.310283949179
+        },
+        {
+          "bytes_per_rank": 268435456,
+          "median_seconds": 0.005567838437855244,
+          "algorithm_GBps": 48.211789727038585,
+          "conventional_bus_GBps": 90.39710573819735
+        }
+      ]
+    },
+    {
+      "rank": 9,
+      "local_rank": 1,
+      "node": "node-1",
+      "records": [
+        {
+          "bytes_per_rank": 1048576,
+          "median_seconds": 0.0003207400441169739,
+          "algorithm_GBps": 3.2692394330954957,
+          "conventional_bus_GBps": 6.129823937054055
+        },
+        {
+          "bytes_per_rank": 16777216,
+          "median_seconds": 0.0007113208994269371,
+          "algorithm_GBps": 23.58600177995088,
+          "conventional_bus_GBps": 44.2237533374079
+        },
+        {
+          "bytes_per_rank": 134217728,
+          "median_seconds": 0.0029759537428617477,
+          "algorithm_GBps": 45.1007440293521,
+          "conventional_bus_GBps": 84.56389505503519
+        },
+        {
+          "bytes_per_rank": 268435456,
+          "median_seconds": 0.005544872023165226,
+          "algorithm_GBps": 48.41147908888377,
+          "conventional_bus_GBps": 90.77152329165708
+        }
+      ]
+    },
+    {
+      "rank": 10,
+      "local_rank": 2,
+      "node": "node-1",
+      "records": [
+        {
+          "bytes_per_rank": 1048576,
+          "median_seconds": 0.0003159046173095703,
+          "algorithm_GBps": 3.319280385738868,
+          "conventional_bus_GBps": 6.223650723260377
+        },
+        {
+          "bytes_per_rank": 16777216,
+          "median_seconds": 0.0006879353895783424,
+          "algorithm_GBps": 24.38777864049601,
+          "conventional_bus_GBps": 45.72708495093002
+        },
+        {
+          "bytes_per_rank": 134217728,
+          "median_seconds": 0.0029233358800411224,
+          "algorithm_GBps": 45.912523742605984,
+          "conventional_bus_GBps": 86.08598201738621
+        },
+        {
+          "bytes_per_rank": 268435456,
+          "median_seconds": 0.00546615943312645,
+          "algorithm_GBps": 49.108603450753066,
+          "conventional_bus_GBps": 92.078631470162
+        }
+      ]
+    },
+    {
+      "rank": 11,
+      "local_rank": 3,
+      "node": "node-1",
+      "records": [
+        {
+          "bytes_per_rank": 1048576,
+          "median_seconds": 0.00031801406294107437,
+          "algorithm_GBps": 3.2972629898895174,
+          "conventional_bus_GBps": 6.182368106042845
+        },
+        {
+          "bytes_per_rank": 16777216,
+          "median_seconds": 0.0006779376417398453,
+          "algorithm_GBps": 24.7474324584534,
+          "conventional_bus_GBps": 46.40143585960013
+        },
+        {
+          "bytes_per_rank": 134217728,
+          "median_seconds": 0.002964325249195099,
+          "algorithm_GBps": 45.27766581499249,
+          "conventional_bus_GBps": 84.89562340311092
+        },
+        {
+          "bytes_per_rank": 268435456,
+          "median_seconds": 0.005539163947105408,
+          "algorithm_GBps": 48.46136683502135,
+          "conventional_bus_GBps": 90.86506281566503
+        }
+      ]
+    },
+    {
+      "rank": 12,
+      "local_rank": 4,
+      "node": "node-1",
+      "records": [
+        {
+          "bytes_per_rank": 1048576,
+          "median_seconds": 0.0003188829869031906,
+          "algorithm_GBps": 3.2882782809555664,
+          "conventional_bus_GBps": 6.165521776791687
+        },
+        {
+          "bytes_per_rank": 16777216,
+          "median_seconds": 0.0007222974672913551,
+          "algorithm_GBps": 23.227571408931066,
+          "conventional_bus_GBps": 43.55169639174575
+        },
+        {
+          "bytes_per_rank": 134217728,
+          "median_seconds": 0.0030199354514479637,
+          "algorithm_GBps": 44.44390622178591,
+          "conventional_bus_GBps": 83.33232416584858
+        },
+        {
+          "bytes_per_rank": 268435456,
+          "median_seconds": 0.005579219199717045,
+          "algorithm_GBps": 48.11344498054745,
+          "conventional_bus_GBps": 90.21270933852647
+        }
+      ]
+    },
+    {
+      "rank": 13,
+      "local_rank": 5,
+      "node": "node-1",
+      "records": [
+        {
+          "bytes_per_rank": 1048576,
+          "median_seconds": 0.0003578895702958107,
+          "algorithm_GBps": 2.9298870015499703,
+          "conventional_bus_GBps": 5.493538127906194
+        },
+        {
+          "bytes_per_rank": 16777216,
+          "median_seconds": 0.0007034698501229286,
+          "algorithm_GBps": 23.849232482484144,
+          "conventional_bus_GBps": 44.71731090465777
+        },
+        {
+          "bytes_per_rank": 134217728,
+          "median_seconds": 0.002930430695414543,
+          "algorithm_GBps": 45.8013657207523,
+          "conventional_bus_GBps": 85.87756072641056
+        },
+        {
+          "bytes_per_rank": 268435456,
+          "median_seconds": 0.005395878106355667,
+          "algorithm_GBps": 49.74824314207853,
+          "conventional_bus_GBps": 93.27795589139724
+        }
+      ]
+    },
+    {
+      "rank": 14,
+      "local_rank": 6,
+      "node": "node-1",
+      "records": [
+        {
+          "bytes_per_rank": 1048576,
+          "median_seconds": 0.0003132075071334839,
+          "algorithm_GBps": 3.347863560476902,
+          "conventional_bus_GBps": 6.277244175894191
+        },
+        {
+          "bytes_per_rank": 16777216,
+          "median_seconds": 0.0006990237161517143,
+          "algorithm_GBps": 24.000925308174686,
+          "conventional_bus_GBps": 45.00173495282753
+        },
+        {
+          "bytes_per_rank": 134217728,
+          "median_seconds": 0.0028867721557617188,
+          "algorithm_GBps": 46.49404967140006,
+          "conventional_bus_GBps": 87.17634313387512
+        },
+        {
+          "bytes_per_rank": 268435456,
+          "median_seconds": 0.005348389036953449,
+          "algorithm_GBps": 50.189964519280046,
+          "conventional_bus_GBps": 94.10618347365009
+        }
+      ]
+    },
+    {
+      "rank": 15,
+      "local_rank": 7,
+      "node": "node-1",
+      "records": [
+        {
+          "bytes_per_rank": 1048576,
+          "median_seconds": 0.0003394884988665581,
+          "algorithm_GBps": 3.0886937363146467,
+          "conventional_bus_GBps": 5.791300755589963
+        },
+        {
+          "bytes_per_rank": 16777216,
+          "median_seconds": 0.0007135886698961258,
+          "algorithm_GBps": 23.511045939731908,
+          "conventional_bus_GBps": 44.08321113699733
+        },
+        {
+          "bytes_per_rank": 134217728,
+          "median_seconds": 0.0030028149485588074,
+          "algorithm_GBps": 44.69730246428187,
+          "conventional_bus_GBps": 83.8074421205285
+        },
+        {
+          "bytes_per_rank": 268435456,
+          "median_seconds": 0.005564735271036625,
+          "algorithm_GBps": 48.23867496395648,
+          "conventional_bus_GBps": 90.4475155574184
+        }
+      ]
+    }
+  ]
+}

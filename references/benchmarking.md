@@ -72,3 +72,16 @@ same eight-C550 allocation; throughput baselines use 512 MiB, not the tiny smoke
 run. See [the measured baseline](c550-measurements-2026-12-04.md) and its
 sanitized per-sample data. Results from one system do not establish another
 machine's topology, driver compatibility or performance.
+
+
+## Multi-node measurements
+
+Read [the RDMA procedure](rdma.md) before crossing host boundaries. The current
+`benchmark.py --collectives` expects its visible-device count and world size to
+equal `--expected-gpus`; it is an eight-rank single-node baseline, not the
+harness used for the two-node run. Use a validated multi-node harness or the
+matching vendor MCCL tests rather than passing 16 to that single-node check.
+
+[Two-node measurements](c550-rdma-measurements-2026-12-04.md) record an observed
+16-rank IB/GDRDMA run on C550/7491 nodes. Do not apply the older C550-PL/7490
+copy measurements to these nodes without a separate measurement.

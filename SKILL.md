@@ -76,6 +76,14 @@ outbound remote-write/log/OTLP route with bounded buffers. Verify a unique
 marker by reading it back, not just accepting an HTTP 200. Keep request IDs
 out of metric labels.
 
+## Verify multi-node RDMA
+
+For multi-node MCCL, RoCE or P/D network validation, read
+[references/rdma.md](references/rdma.md). Check allocated uverbs devices,
+HCA ports and GIDs before testing; environment variables do not allocate RDMA
+devices. Require explicit IB/GDRDMA evidence and keep collective bandwidth
+separate from single-HCA or KV-transfer throughput.
+
 ## Reuse upstream work
 
 Read [references/upstream-skills.md](references/upstream-skills.md) when
