@@ -142,14 +142,25 @@ without checking its API and a bounded put/get.
 A successful get may grant a read lease, temporarily preventing removal.
 A zero scoped-remove count does not prove every synthetic key was deleted.
 Track the exact generated keys, retry only their unique namespace for a bounded
-lease interval, and batch-check absence. Treat existence RPC errors as errors,
-not cache misses. Never use a global purge as post-pressure cleanup.
+lease interval, and batch-check absence. The tested SDK also supports
+`batch_remove(exact_keys, force=True)`. Use that only for known diagnostic objects
+after their own I/O has completed, with a validated unique namespace and a final
+absence check. Never force model keys. Treat existence RPC errors as errors,
+not cache misses, and never use a global purge as post-pressure cleanup.
 
 To prove model-KV eviction behavior, seed a model prefix and verify restoration
 before pressure. After actual eviction, flush only the device caches and check
 the same prefix's miss and correct cold recomputation, then recheck L3 restore.
 Purging the Master after pressure would manufacture the miss and invalidate
 that evidence. A generic Store eviction counter alone is insufficient.
+
+A later isolated one-TiB DRAM test wrote 17,204 objects of 64 MiB with one replica,
+observed 2,954 newly evicted keys, verified retained-object checksums and confirmed
+all synthetic keys absent after scoped cleanup. A fixed 1,408-token diagnostic
+input had cold/resident/restored hit counts of 0/1280/1280 both before and after
+pressure. Cold recomputation and each matched resident/restore pair agreed on
+all 64 output IDs. This is one cache-integration case, not a full-context,
+concurrent rollout, physical-bandwidth or latency-SLA result.
 
 ## Validation and release boundaries
 
