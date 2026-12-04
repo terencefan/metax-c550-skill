@@ -56,6 +56,14 @@ benchmark script, bandwidth conventions and collective limitations. Use only
 an authorized, otherwise idle allocation. Report observed results separately
 from vendor specifications and estimates.
 
+For independent-stream bidirectional or concurrent host copies, use the MACA
+runtime helper in [references/benchmarking.md](references/benchmarking.md).
+CPU affinity does not prove the host buffer's NUMA placement. A pinned allocator
+may reuse earlier pages; explicitly place/register buffers and sample page
+locations when diagnosing aggregate bandwidth. Default-stream reverse copies
+may understate achievable simultaneous bandwidth. Keep the framework-path result
+as a separate observation rather than calling it a physical-link limit.
+
 For model serving, record checkpoint revision and quantization, context and
 output lengths, concurrency, TP/DP/EP layout, KV dtype, speculative decoding,
 TTFT/TPOT percentiles and successful output-token throughput. SLA1 is a

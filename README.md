@@ -14,7 +14,8 @@ Invoke `$metax-c550`, or let the agent select it for C550 inference work.
 Start with [SKILL.md](SKILL.md). Existing upstream skills are listed in
 [references/upstream-skills.md](references/upstream-skills.md).
 
-The benchmark's CPU path has been smoke-tested; GPU paths still need validation
-on real C550 hardware. No theoretical peak or unrelated vendor result is
-presented as an actual benchmark. Site addresses, allocation IDs and credentials
+GPU copy, native MACA transfer and eight-rank collective paths have been exercised
+on one eight-C550 system. See the [measured baseline](references/c550-measurements-2026-12-04.md)
+for samples, conditions and limitations. These observations are not universal
+hardware guarantees or model-inference measurements. Site addresses, allocation IDs and credentials
 are intentionally outside this public skill.

@@ -15,9 +15,10 @@ MCCL backend, then use:
 torchrun --standalone --nproc_per_node=8 scripts/benchmark.py --collectives --backend nccl --expected-gpus 8 --mib 128 --iterations 50 --samples 5
 ```
 
-Use `--help` for bounded ranges. CPU mode is locally smoke-tested. GPU and
-collective paths require acceptance on the actual C550 runtime; shipped code
-is not evidence of measured hardware performance.
+Use `--help` for bounded ranges. CPU, GPU copy and eight-rank collective paths
+have been exercised on one C550 runtime; acceptance on a different image or
+node still requires actual execution. Shipped code alone is not performance
+evidence.
 
 ## Interpretation
 
@@ -39,3 +40,35 @@ is not evidence of measured hardware performance.
 For a full CPU DRAM study use an appropriate STREAM implementation and explicit
 NUMA placement. For link saturation use the vendor's matching MCCL tests and
 record topology, directionality and message size.
+
+## Native concurrent transfers
+
+Use `scripts/native_exchange.py` for simultaneous bidirectional peer copies and
+NUMA-placed registered-host transfers. It requires MACA PyTorch,
+`libmcruntime.so` and Linux `libnuma.so.1`, and allocates at most 512 MiB per
+buffer. It verifies the visible GPU count before allocating. Determine the
+NUMA map from the current machine; this is only an example of an eight-GPU map:
+
+```bash
+python3 scripts/native_exchange.py --expected-gpus 8 \
+  --numa-map 0,0,2,2,4,4,6,6 --pairs 0:1,0:2,0:4,0:7 \
+  --mib 512 --iterations 30 --samples 5 > native.json
+```
+
+Every directional transfer uses an explicit non-default stream. Host buffers
+are allocated on the requested NUMA nodes, touched, then registered with MACA;
+four page locations per GPU are queried. Inspect query results and stderr:
+CPU affinity alone does not prove memory placement. Pinned allocators can reuse
+pages allocated under an earlier policy. Endpoint correctness checks do not
+constitute full-buffer validation.
+
+A default-stream reverse-copy loop may serialize or introduce dependencies.
+Record it as framework-path behavior, then compare with independent native
+streams before calling the result a physical-link limit. When changing both
+allocation and scheduling, do not attribute the difference to one factor.
+
+The native script's 16 MiB CLI integration path has also been exercised on the
+same eight-C550 allocation; throughput baselines use 512 MiB, not the tiny smoke
+run. See [the measured baseline](c550-measurements-2026-12-04.md) and its
+sanitized per-sample data. Results from one system do not establish another
+machine's topology, driver compatibility or performance.

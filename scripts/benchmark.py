@@ -86,7 +86,22 @@ def gpu_tests(torch, args, nbytes):
             latency.append((time.perf_counter() - start) * 1e6)
         return {"payload_GBps": distribution(values), "sync_operation_us": distribution(latency)}
 
+    original_affinity = os.sched_getaffinity(0)
+    retained_hosts = []
+    def bind_numa(node):
+        if node is None: return
+        text = open(f"/sys/devices/system/node/node{node}/cpulist").read().strip()
+        cpus = set()
+        for item in text.split(","):
+            lo, _, hi = item.partition("-"); cpus.update(range(int(lo), int(hi or lo)+1))
+        chosen = cpus & original_affinity
+        if not chosen: raise RuntimeError(f"No allowed CPUs on NUMA node {node}")
+        os.sched_setaffinity(0, chosen)
+    numa_nodes = [int(x) for x in args.numa_map.split(",")] if args.numa_map else [None]*count
+    if len(numa_nodes) != count: raise ValueError("NUMA map must contain one node per GPU")
+    torch.set_num_threads(1)
     for dev in range(count):
+        bind_numa(numa_nodes[dev])
         with torch.cuda.device(dev):
             src = torch.ones(nbytes, dtype=torch.uint8, device=f"cuda:{dev}")
             dst = torch.empty_like(src)
@@ -94,13 +109,16 @@ def gpu_tests(torch, args, nbytes):
                 **measure(lambda: dst.copy_(src), [dev])})
             assert int(dst[0].item()) == int(dst[-1].item()) == 1
             host = torch.ones(nbytes, dtype=torch.uint8, pin_memory=True)
-            result["host_transfer"].append({"gpu": dev, "direction": "H2D", "pinned": True,
+            retained_hosts.append(host)
+            result["host_transfer"].append({"gpu": dev, "direction": "H2D", "pinned": True, "cpu_affinity": sorted(os.sched_getaffinity(0)), "numa_node": numa_nodes[dev],
                 **measure(lambda: dst.copy_(host, non_blocking=True), [dev])})
-            result["host_transfer"].append({"gpu": dev, "direction": "D2H", "pinned": True,
+            result["host_transfer"].append({"gpu": dev, "direction": "D2H", "pinned": True, "cpu_affinity": sorted(os.sched_getaffinity(0)), "numa_node": numa_nodes[dev],
                 **measure(lambda: host.copy_(src, non_blocking=True), [dev])})
             assert int(host[0].item()) == int(host[-1].item()) == 1
             del src, dst, host
 
+    os.sched_setaffinity(0, original_affinity)
+    del retained_hosts
     # Each device uses its own default stream; host launch cost is included.
     sources = [torch.ones(nbytes, dtype=torch.uint8, device=f"cuda:{i}") for i in range(count)]
     targets = [torch.empty_like(x) for x in sources]
@@ -185,6 +203,7 @@ def main():
     p.add_argument("--iterations", type=int, default=50)
     p.add_argument("--samples", type=int, default=5)
     p.add_argument("--expected-gpus", type=int, default=8)
+    p.add_argument("--numa-map", help="Comma-separated host NUMA node per GPU, verified from live topology")
     p.add_argument("--cpu-only", action="store_true")
     p.add_argument("--collectives", action="store_true")
     p.add_argument("--backend", default="nccl", help="Verify the installed MACA torch backend mapping before use")
