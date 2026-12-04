@@ -1,0 +1,47 @@
+# Inference images and model compatibility
+
+Verified documentation snapshot: 2026-12-04. Tags are reproducible candidates,
+not a guarantee of support for every C550 model or host-driver version.
+
+## SGLang
+
+The vendor's 0.5.14 quick start lists C500/C550 and C600 hardware and provides:
+
+```text
+cr.metax-tech.com/public-ai-release/maca/sglang:0.5.14-maca.ai3.8.2.122-torch2.10-py310-ubuntu22.04-amd64
+```
+
+The example model is `metax-tech/DeepSeek-V4-Flash-0731-W8A8`, with
+`--quantization w8a8_int8` and BF16 KV cache. Read the full model tutorial before
+copying its TP/DP, speculative decoding or attention parameters to another
+checkpoint. Flash-1017 compatibility is not established by a Flash-0731 example.
+
+Source: [MetaX SGLang quick start](https://developer.metax-tech.com/llm-inference/sgldocs/v0.5.14/getting_started/quick_start.html).
+
+## vLLM-MetaX
+
+This is a separate MACA hardware backend for vLLM. A known image family is:
+
+```text
+cr.metax-tech.com/public-ai-release/maca/vllm-metax:0.29.0-maca.ai3.9.0.9-torch2.10-py312-ubuntu24.04-amd64
+```
+
+Use it when the task selects vLLM, after checking current driver and model
+requirements. Do not assume its MACA 3.9 stack applies to the SGLang 3.8.2 image.
+
+Source: [vLLM-MetaX 0.29 release](https://vllm-metax.readthedocs.io/en/latest/release/0.29.0/en.html).
+
+## Model capacity
+
+Distinguish checkpoint payload from runtime memory. Include non-quantized
+weights/scales, activations, KV cache, graph/workspace buffers and communication
+allocations. Do not equate all Flash checkpoints or substitute a 671B model's
+parameter count. Eight nominal 64GB cards alone do not establish that a
+particular checkpoint fits or that a runtime supports its attention kernels.
+
+## Container acceptance
+
+Verify GPU enumeration, a small GPU tensor operation with synchronization,
+then a short generated response from the requested checkpoint. Only then test
+long context, concurrency and advanced caching/speculative features. Record
+failures rather than automatically changing dtype or checkpoint to claim a pass.
