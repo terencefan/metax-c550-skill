@@ -14,6 +14,15 @@ use randomized values and nonuniform scales, not only all-ones probes.
 
 The tested backport retains quantized weights, translates registered MACA host
 pointers and registers each TP rank's owned Engram rows over one shared CPU backing.
+The shared physical backing does not eliminate TP reductions: with owned-row
+registration, each rank reads its rows, zeroes unowned output and AllReduces the
+BF16 result. Verify the actual dispatcher rather than inferring communication
+from the `shared` layout name. For this model, the two Engram layers together
+read 12,672 useful host bytes/token across all eight ranks; 1,584 bytes/rank is
+only a balanced mean. Each layer reduces 12,288 BF16 output bytes/token/rank.
+Local random-read estimates must include rank skew and the separately measured
+collective cost before being called full lookup latency.
+
 An FP8 GEMM tile adapter, packed-FP4 expert adapter and MCCL intranode combine
 adapter were needed. Native DeepEP combine faults reproduced without model
 weights; a later asynchronous Engram stack was not sufficient to blame Engram.
