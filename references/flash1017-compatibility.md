@@ -42,6 +42,43 @@ MACA opt-in changes only that admission decision; it does not prove that prefix
 transfer or compressed state restoration is correct. Preserve unrelated model
 and L2 restrictions. Merely deleting a rejection is not cache acceptance.
 
+## Uniform verify padding
+
+TP8 can pad a logical verify7 batch to eight physical rows. The tested image
+needed consistent handling in attention metadata, Engram hashing and low-ratio
+source projections. Preserve gamma6/verify7: padding is not an accepted token.
+Keep Engram history unchanged and mask nonlogical rows. For low-ratio sources,
+update compressor state only for live rows, while keeping indexer inputs aligned
+with its physical-row paged metadata. Trimming every indexer input can introduce
+another shape mismatch. Six batch widths (1, 2, 3, 4, 8, 16) passed focused GPU
+mapping/hash probes; the resulting full P/D configuration completed warmup.
+Warmup does not establish successful model KV transfer or joint generation.
+
+## Mooncake transport and registration
+
+Do not infer the installed transport from `--disaggregation-transfer-backend
+mooncake` or a requested `rdma` protocol alone. In the tested MACA build, the
+default transfer engine selected MACA IPC. A mixed GPU/CPU buffer registration
+then returned -1, while the vendor Python wrapper only logged at debug level.
+The service reached healthy warmup but its first real P/D request failed with
+unregistered-address errors and KVTransferError.
+
+The [Mooncake MetaX peermem example](https://github.com/kvcache-ai/Mooncake/pull/5550)
+uses `MC_MACA_HOST_TRANSPORT=1` and `WITH_NVIDIA_PEERMEM=1` with RDMA. Treat these
+as build/driver-specific settings, not universal defaults. On an RDMA-equipped
+C550 worker, this combination selected `Using RDMA host transport for MACA` and
+registered a 1 MiB GPU buffer together with a small CPU buffer successfully.
+A subsequent duplicate registration returned -7 (overlap), which is distinct
+from the original successful registration. An additional allocation-only probe
+on another worker did not complete and was stopped; it is not passing evidence.
+
+Check native registration return codes and fail initialization on unexplained
+errors. Keep exact region ownership and lifetime evidence before deciding an
+overlap is harmless. Do not silently serve after a failed batch registration.
+Verify the chosen HCA/GID and actual startup log, then test cross-node GPU KV
+transfer and complete model requests. Local registration success alone is not
+RDMA transfer acceptance. The full model transport retest remains pending.
+
 ## Validation and release boundaries
 
 Hash-check the owning source before applying a bounded patch. Check undefined
