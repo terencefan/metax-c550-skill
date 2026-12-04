@@ -77,7 +77,9 @@ errors. Keep exact region ownership and lifetime evidence before deciding an
 overlap is harmless. Do not silently serve after a failed batch registration.
 Verify the chosen HCA/GID and actual startup log, then test cross-node GPU KV
 transfer and complete model requests. Local registration success alone is not
-RDMA transfer acceptance. The full model transport retest remains pending.
+RDMA transfer acceptance. Later vendor-image tests completed cross-node GPU
+checksum validation and real short/thinking P/D requests. Concurrent rollout
+and the fork branch still require their own evidence.
 
 ## Validation and release boundaries
 
@@ -97,7 +99,23 @@ Keep these evidence levels separate:
 For Decode-output L3 acceptance, generate more than a page of output, flush both
 P/D device caches, and require a subsequent turn to restore beyond the original
 Prefill input. Otherwise a hit may prove only Prefill prompt caching. Repeat the
-continuation after another flush and compare results. Generic store health or
+continuation after another flush and compare results. Hold the matched prefix
+length fixed: a longer continuation can publish another page, so comparing two
+requests with different hit lengths also changes the partial-prefill GEMM shape.
+A tested example used 256-token pages, a 768-token initial prompt, 384 generated
+tokens and a 64-token suffix. The follow-up's hit was capped at 1024 tokens,
+including Decode-produced KV; restored, resident-repeat and restored-repeat
+continuations matched exactly. Assert the actual page size, hit counts and
+output IDs, rather than relying on this example's constants for another setup.
+
+In this MACA runtime, BF16/FP32 projections over identical rows could differ
+slightly when the GEMM row count changed. Keep cold-versus-partial numerical
+results separately, investigate material drift, and retain semantic checks.
+Do not call a cache namespace isolated merely because `cache_salt` was accepted:
+the tested router path still hit the old prefix. Verify zero cached tokens for
+a genuine cold control. If a purge is needed, prove exclusive ownership of the
+Master and require an explicit execution flag; never purge a shared Store.
+Generic store health or
 an unrelated RDMA put/get does not prove model-KV restoration.
 
 The joint speculative/P-D/cache/rollout acceptance was still pending at this
