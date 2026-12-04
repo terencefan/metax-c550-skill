@@ -107,7 +107,13 @@ authenticated proxy and native P/D router. A tested proxy returned 502 after
 1200 seconds while the model remained active; the installed native router had
 a separate 1800-second default. Align explicit deadlines with the task budget,
 verify flags against the installed parser, and record the actual deployed
-commands. Short generation and SSE probes do not verify a multi-hour deadline.
+commands. Short generation and SSE probes do not verify a multi-hour deadline. Also check
+process lifetime independently of HTTP deadlines: an interactive command handle
+can end while a request is still running. Put long evaluation and temporary
+forwarding processes under a deliberately bounded process supervisor, retain
+PID/start-time ownership, and inspect the same handle on observation timeouts.
+A dead forwarding process can leave native generation active; drain only the
+exclusively owned request before retrying.
 
 Avoid layered automatic retries for expensive, non-idempotent generation. Set
 retry behavior explicitly in both the SDK adapter and agent wrapper. After a
@@ -122,6 +128,28 @@ The native router can also return 200 from `/health` before background P/D
 worker registration completes. In the tested build, an empty pool returned
 503 from `/readiness`; admit traffic only after the required healthy worker
 roles are registered. Verify these endpoints against the installed version.
+
+## Native Store pressure probes
+
+Check the installed Mooncake parameter semantics before a large pressure run.
+In a tested MACA image, `SoftPinAction.DISABLE` with no TTL accepted 1/16/64 MiB
+objects and checksum-correct reads. Setting `soft_pin_ttl_ms=0` explicitly
+returned `INVALID_PARAMS` for all three sizes, despite the DISABLE action.
+Omit the TTL for that version rather than changing the model's cache policy.
+This observation is version-specific; do not impose it on another client build
+without checking its API and a bounded put/get.
+
+A successful get may grant a read lease, temporarily preventing removal.
+A zero scoped-remove count does not prove every synthetic key was deleted.
+Track the exact generated keys, retry only their unique namespace for a bounded
+lease interval, and batch-check absence. Treat existence RPC errors as errors,
+not cache misses. Never use a global purge as post-pressure cleanup.
+
+To prove model-KV eviction behavior, seed a model prefix and verify restoration
+before pressure. After actual eviction, flush only the device caches and check
+the same prefix's miss and correct cold recomputation, then recheck L3 restore.
+Purging the Master after pressure would manufacture the miss and invalidate
+that evidence. A generic Store eviction counter alone is insufficient.
 
 ## Validation and release boundaries
 
