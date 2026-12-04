@@ -81,6 +81,25 @@ RDMA transfer acceptance. Later vendor-image tests completed cross-node GPU
 checksum validation and real short/thinking P/D requests. Concurrent rollout
 and the fork branch still require their own evidence.
 
+## Eager indexer score workspace
+
+A long prefill can fail in `DeepseekV41Indexer.scores` before a later DeepEP
+receive timeout appears on the surviving ranks. Check the first rank exception.
+The tested vendor Torch fallback capped one BF16 `[rows, heads, columns]` tensor
+at 1 GiB, while its relu/product/reduction temporaries approached three times
+that amount. An OOM reported while allocating 784 MiB still showed device free
+memory, so do not infer the allocator's exact failure mechanism from that line.
+
+The experimental `SGLANG_METAX_BOUNDED_INDEXER_SCORES=1` patch limits the existing
+Torch row chunks to 64 MiB on MACA. Five real C550 component cases retained exact
+scores and selected indices; two 784-MiB shapes reduced peak allocation increments
+from about 2.35–2.37 GiB to 236–264 MiB. This bounds a workspace rather than lowering
+context length or expert count. It is a patch opt-in, not an asserted stock-image
+feature or a full model acceptance result. Profile the total temporary footprint,
+replay the failing prefix, and rerun the requested full rollout before release.
+The fork has a different score-budget helper: apply the cap after its optional
+large-prefill override, while preserving other runtimes' behavior.
+
 ## Long tool-call requests
 
 Check the entire deadline chain before full agent rollout: SDK/model adapter,
