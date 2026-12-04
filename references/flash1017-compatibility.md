@@ -81,6 +81,25 @@ RDMA transfer acceptance. Later vendor-image tests completed cross-node GPU
 checksum validation and real short/thinking P/D requests. Concurrent rollout
 and the fork branch still require their own evidence.
 
+## Long tool-call requests
+
+Check the entire deadline chain before full agent rollout: SDK/model adapter,
+authenticated proxy and native P/D router. A tested proxy returned 502 after
+1200 seconds while the model remained active; the installed native router had
+a separate 1800-second default. Align explicit deadlines with the task budget,
+verify flags against the installed parser, and record the actual deployed
+commands. Short generation and SSE probes do not verify a multi-hour deadline.
+
+Avoid layered automatic retries for expensive, non-idempotent generation. Set
+retry behavior explicitly in both the SDK adapter and agent wrapper. After a
+client-side timeout, verify whether the original request remains active before
+retrying; abort only requests in the exclusively owned test allocation.
+
+Use a non-generating readiness endpoint where the installed worker provides
+one. In the tested runtime, `/ready` stayed available while busy, whereas
+`/health` could perform a synthetic generation and time out. Preserve worker
+readiness checks rather than replacing them with frontend-only liveness.
+
 ## Validation and release boundaries
 
 Hash-check the owning source before applying a bounded patch. Check undefined
