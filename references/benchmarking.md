@@ -149,3 +149,21 @@ sustain the submitted Decode batch. Record per-request results and native retry
 errors; eventual HTTP success does not prove a clean no-retry run. Persist output
 IDs, timing metadata and validation errors before rejecting a response, so a failed
 contract remains diagnosable. Keep failed attempts separate from later measurements.
+
+Record any change in available KV-pool capacity between speculative ON and OFF:
+draft/verification workspaces can change the allocation even when the memory
+fraction is unchanged. Compare only completed runs with matching protocol and
+input digests. Preserve output-ID differences; identical inputs and temperature
+zero do not establish cross-batch or cross-mode numerical or quality equivalence.
+A short-output throughput ratio that includes Prefill and queueing is not a
+steady-state Decode speedup.
+
+To prove a CPU Engram table is shared, inspect the live TP scheduler mappings,
+not just a `shared` environment flag. Require the same backing device/inode,
+MAP_SHARED permissions and table extent across all expected ranks. Sum PSS for
+those table VMAs separately from virtual mapping size and total process RSS;
+include the measurement time and engine PID/start ticks. Revalidate all scheduler
+identities after collection. Short-lived compiler children may disappear during
+process-tree enumeration, but a missing scheduler rank invalidates the snapshot.
+Shared backing or one residency snapshot does not prove a full-workload memory
+peak, registration overhead or shared storage across different nodes.
