@@ -141,3 +141,11 @@ DirectLinker versions, `enable_linker_mla_dedup` controls leader-read/broadcast,
 not the existing single-owner write path. Verify the installed source, pool
 geometry, key suffixes and runtime owner logs before multiplying storage capacity
 or claiming a network saving; newer per-pool sharing formats can differ.
+
+For controlled speculative ON/OFF runs, use identical input IDs, sampling and cache
+conditions, and distinguish submitted client concurrency from sampled active model
+concurrency. Long inputs with short outputs may serialize at Prefill and never
+sustain the submitted Decode batch. Record per-request results and native retry
+errors; eventual HTTP success does not prove a clean no-retry run. Persist output
+IDs, timing metadata and validation errors before rejecting a response, so a failed
+contract remains diagnosable. Keep failed attempts separate from later measurements.

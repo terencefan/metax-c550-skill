@@ -52,3 +52,16 @@ When diagnosing quantized Flash 1017, shared CPU Engram, FP8 KV decode or low-ra
 DirectLinker pools, read [the compatibility observations](flash1017-compatibility.md).
 They distinguish vendor-image backport tests from framework-branch and joint
 P/D/cache acceptance. They do not supersede the requested precision or features.
+
+## P/D queue waiting and retry policy
+
+Inspect both the client and native Router retry policies when a run requires zero
+retries. A client setting alone does not disable Router retries. In a tested vendor
+Router, `--disable-retries` is a separate launch option; confirm its semantics in
+the installed version and retain the actual argv and retry/error counters.
+
+A Decode `WaitingForInput` timeout can include time spent queued at Prefill before
+the first KV chunk arrives. Compare its installed timeout and runtime environment
+with observed queueing and TTFT before blaming physical RDMA bandwidth. Keep the
+inner wait finite and consistent with the requested outer deadline. Changing this
+setting does not prove a performance fix or justify changing acceptance deadlines.
