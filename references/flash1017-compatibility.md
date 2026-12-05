@@ -380,3 +380,8 @@ diagnostic synchronization. A repeatable expert component or a sampled FP64
 oracle does not establish end-to-end model correctness or adequate throughput.
 Read per-rank result files rather than assuming concurrent stdout JSON lines
 remain intact.
+
+For GEMM tile candidates and Engram traces, use the separate numerical and
+profile attribution checks in [the benchmarking guide](benchmarking.md#operator-timing-and-numerical-comparisons).
+Self-repeatability, equality with an admitted baseline and complete model
+acceptance are separate conclusions.

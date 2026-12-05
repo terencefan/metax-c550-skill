@@ -85,3 +85,38 @@ matching vendor MCCL tests rather than passing 16 to that single-node check.
 [Two-node measurements](c550-rdma-measurements-2026-12-04.md) record an observed
 16-rank IB/GDRDMA run on C550/7491 nodes. Do not apply the older C550-PL/7490
 copy measurements to these nodes without a separate measurement.
+
+## Operator timing and numerical comparisons
+
+When tuning a fixed-order GEMM, report three distinct comparisons:
+
+- Candidate outputs across identical repeated calls.
+- Candidate outputs after row permutation and inverse permutation, compared with
+  that candidate's original output.
+- Candidate outputs compared with the admitted implementation's output.
+
+A deterministic candidate can differ from the admitted implementation. Changing
+an output tile width can change floating-point results even when the K tile and
+absence of split-K atomics stay unchanged. Do not label a baseline difference
+as nondeterminism. Check actual routed operands and expert weights, and compare
+canonical pre-collective contributions as well as final reduced values.
+
+Measure small and large *local expert* row counts, not just global request batch
+size. A tile that helps a padded large-M case can regress a small-M case. Keep
+warmup/compilation separate, retain individual timing samples, and do not infer
+model speedup from an isolated GEMM ratio.
+
+For model profiles, retain the runtime generation, rank, input/workload and raw
+trace hashes. Kernel durations exclude CPU dispatch and surrounding modules;
+nested CPU event durations are inclusive and cannot be added to their children.
+Overlapping GPU intervals need separate sum and union accounting, neither of
+which by itself supplies exclusive critical-path attribution.
+
+The Engram gather kernel can read either device or mapped-host pointers. Its
+name alone does not establish host placement: corroborate the original runtime
+layout or captured pointer ownership. Gather timing includes masked row access,
+scale conversion/dequantization and output writes; it excludes subsequent TP
+AllReduce and the rest of the Engram module. Without event-level logical token
+counts, owned rows and cache/page state, do not convert it to per-token physical
+bandwidth or cold-memory latency. Historical profiled timings do not replace a
+current-generation workload measurement.
