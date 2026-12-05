@@ -237,6 +237,10 @@ and let only the TP/CP reporting leader count each attention-DP shard. Raw batch
 size can include retired rows and must not replace the settled population.
 Export accepted-length integer occurrences with zero baselines and actual verify
 width; these are not cumulative histogram buckets.
+These counters advance for ongoing requests, not just completed requests. A long
+stream can therefore show live KV settlements while finished-request output-token
+counters stay flat. Verify the installed update callsite and counter HELP rather
+than inferring the event population from the metric name.
 A time-average of acceptance gauges and a generation/finished-
 request verification ratio have different semantics. Deduplicate TP reports.
 Use 15-minute counter windows for rates and ratios, 15-minute time means for

@@ -167,3 +167,16 @@ identities after collection. Short-lived compiler children may disappear during
 process-tree enumeration, but a missing scheduler rank invalidates the snapshot.
 Shared backing or one residency snapshot does not prove a full-workload memory
 peak, registration overhead or shared storage across different nodes.
+
+Treat table-page NUMA placement, VMA `Locked`, process `VmPin` and the GPU runtime's
+registration receipt as separate observations. An affinity mask does not establish
+where existing table pages reside. Process `VmPin` is not an attribution to Engram,
+and a zero VMA `Locked` value alone does not disprove driver registration. NUMA page
+references across shared mappings can count boundary pages more than once.
+
+For a live workload, label maxima from periodic resource samples as observed sample
+maxima and preserve cadence, gaps and the exact stage boundary. Capture cgroup
+`memory.events` before and after; if `memory.peak` is unavailable, do not invent an
+exact peak. `memory.current` includes file cache and shared memory; `shmem` is a
+subset of `file` in `memory.stat`, not another amount to add to it. A single-client
+snapshot or absence of OOM is not a sixteen-client capacity result.
