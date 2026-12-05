@@ -248,3 +248,51 @@ BK64 and BK128 for N/K4608/5120 and5120/2304 with BM16/BN64 and two 128-aligned
 expert segments containing 7 and23 valid rows. All nine numerical cases passed,
 but larger K tiles were slower, so increasing BK is not an established decode
 optimization. This component result does not attribute whole-model latency.
+
+
+## Selected-expert staging and FP32 MoE output experiment
+
+A bounded vendor-image experiment keeps persistent expert weights packed FP4,
+dequantizes one selected expert into a temporary BF16 workspace, and uses native
+`torch.mm`. Keeping the final down projection, routing-weighted gather and MCCL
+reduce-scatter in FP32 until the final BF16 conversion improved the independent
+numerical comparison. Every rank, including ranks receiving no expert tokens,
+must use the same collective dtype. Keep the gate/up output in the activation
+path's expected dtype. This is a deployment-specific candidate, not a stock
+SGLang flag or an accepted full-model configuration.
+
+On PyTorch 2.10 with the admitted MACA runtime, BF16-input `torch.mm` supports
+`out_dtype=torch.float32`. Disabling reduced-precision BF16 reduction alone did
+not remove differences near BF16 rounding midpoints. Two BF16 paths may disagree
+after cancellation even when each projection has small normalized error. Compare
+both to an independent reference; do not simply relax the failed tolerance.
+The experiment used CPU FP64 matrix products and source-rank routing sums, with
+only the unchanged vendor activation and FP8 quantizer shared by the reference.
+
+Eight-rank tests with two real active experts per rank, 16 tokens per rank,
+actual SiLU/clamp, FP8 quantization, Triton gather and MCCL combine passed the
+original rtol0.02/atol0.125 checks plus normalized RMS below0.5%. With three
+warmups and ten measurements, a barrier before each timed call, and the median
+of rank medians, the BF16-first-dispatch component measured about4.98ms versus
+2.11ms, and FP8-first-dispatch about6.07ms versus2.15ms. Candidate temporary
+allocation increments peaked around52.8/55.3MiB respectively. These results do
+not prove all-expert, full-model, long-context, cache or rollout acceptance.
+The independent FP8-dispatch reference's maximum normalized error was0.0836%.
+Guarded runner-function checks also covered an empty expert rank; allocator
+adaptation in that harness does not prove complete serving initialization.
+
+A small metadata-sync coalescing experiment retained the original global maximum
+and bounds checks but showed no stable gain for the actual128-aligned layout.
+It was not selected for the candidate. Collective-kernel durations include
+waiting for other ranks; a tiny MAX AllReduce's duration is not physical-link
+bandwidth. Kernel and CPU-operation sums can overlap or nest.
+
+For independent references, select rows actually consumed by gather's output
+indices and valid routes. Nonnegative expert IDs alone can include alignment
+padding whose values are uninitialized and never used. Such padding invalidated
+an early oracle. Preserve failed runs and distinguish a corrected test harness
+from a model fix. Skip activation launches for empty inputs, matching the real
+runner's empty branch; a zero-sized custom CUDA launch may fail even though
+normal nonempty shapes work. Keep CUDA graphs disabled for CPU routing-metadata
+staging. Recheck full serving, output quality, cache continuation, memory peaks
+and representative concurrency before admitting this path.
