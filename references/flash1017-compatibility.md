@@ -361,3 +361,22 @@ rebased indices. A fixed synthetic attention kernel repeating bitwise does not
 establish that a full model supplied identical Q, KV and indices, nor exclude a
 problem specific to the actual inputs. Preserve failures and the scope of each
 piece of evidence before assigning a kernel or communication root cause.
+
+For actual routed-expert replays, compare contributions in original source-rank
+and token order, and verify that the combine destination mapping is unique.
+A stable synthetic reduce-scatter does not exclude differences already present
+before the collective. Test actual GEMM operands both repeatedly and after a
+row permutation followed by its inverse: fixed-order repetition can pass while
+row-placement changes expose small FP32 differences. An arange/random-only
+fixture need not reproduce the actual operand exponent range. Alignment padding
+can contain NaNs or huge finite values; do not count NaN != NaN as evidence of
+nonrepeatable valid-token math or report padding error as model accuracy.
+
+A fixed-tile, no-split-K GEMM is a candidate to test, not an accepted deployment
+recipe. Validate actual weights and activations against an independent numeric
+reference, declare sampled-cell coverage and the error bound, then rerun the
+original cold, restored-KV, Store-pressure and complete workload gates without
+diagnostic synchronization. A repeatable expert component or a sampled FP64
+oracle does not establish end-to-end model correctness or adequate throughput.
+Read per-rank result files rather than assuming concurrent stdout JSON lines
+remain intact.
