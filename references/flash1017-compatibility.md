@@ -212,3 +212,33 @@ The joint speculative/P-D/cache/rollout acceptance was still pending at this
 snapshot. Do not turn these partial backport observations into a production
 support or latency claim, or imply that the fork branch itself passed hardware
 tests solely because equivalent vendor-image patches ran successfully.
+
+
+## Timing and rolling-window telemetry
+
+On the admitted vendor build, tokenizer first-token time was stamped when its
+first output batch arrived. A nonstreaming request may not deliver that batch
+until completion. Such historical TTFT samples can include decode time and
+must not be treated as precise first-token latency. Until an internal timestamp
+backport is deployed and checked with real requests, show streaming-only TTFT.
+
+A request-level TPOT histogram should observe `(finished - first_token) /
+(completion_tokens - 1)`, excluding missing/invalid timing and outputs with at
+most one token. The token-weighted inter-token interval histogram is a separate
+metric. Scheduler timestamps are already rebased by request-stat deserialization;
+converting the clock twice corrupts cross-host timing. Test both streaming and
+nonstreaming paths, including a request completed in its first output batch.
+
+For verification-weighted acceptance length, divide live committed-token counter
+rates by live request-verification counter rates. Weight a forward by its actual
+request batch size. A time-average of acceptance gauges and a generation/finished-
+request verification ratio have different semantics. Deduplicate TP reports.
+Use 15-minute counter windows for rates and ratios, 15-minute time means for
+gauges, and merged 15-minute histogram buckets for percentiles; do not average
+one-minute P50/P95 values. Keep current health and generation flags unsmoothed.
+
+A synthetic packed-FP4 tile experiment on one idle C550 found BK32 faster than
+BK64 and BK128 for N/K4608/5120 and5120/2304 with BM16/BN64 and two 128-aligned
+expert segments containing 7 and23 valid rows. All nine numerical cases passed,
+but larger K tiles were slower, so increasing BK is not an established decode
+optimization. This component result does not attribute whole-model latency.
