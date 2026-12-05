@@ -323,3 +323,23 @@ A new generation's passing continuation, a newly prefetched prefix, or a stable
 component-level GEMM/collective test does not explain an earlier full-model
 resident/restored mismatch. Preserve the original failure and distinguish
 repeatability, actual Store-pressure recovery and complete agent rollout gates.
+
+Read layer identities from the actual checkpoint configuration, including a
+nested `text_config` in multimodal checkpoints. Do not assume that the first
+Engram layer is layer0. Compare requested hook targets with the registered set;
+a mostly matched list can still omit the component under investigation.
+
+A matching last-row sample does not establish equality of all context rows.
+When narrowing a cold-path mismatch, compare bounded full-tensor fingerprints
+at meaningful boundaries such as the attention input, Q, logical indices and
+the actual gathered KV workspace. For BF16 fingerprints, hash a contiguous CPU
+byte view rather than a value conversion. Enforce explicit per-tensor, call and
+saved-byte limits; a skipped fingerprint remains unverified. These CPU copies
+synchronize execution and cannot supply production latency results.
+
+Physical page tables and cache slot IDs may change between otherwise identical
+cold requests. Keep address metadata separate from logical gathered values and
+rebased indices. A fixed synthetic attention kernel repeating bitwise does not
+establish that a full model supplied identical Q, KV and indices, nor exclude a
+problem specific to the actual inputs. Preserve failures and the scope of each
+piece of evidence before assigning a kernel or communication root cause.
