@@ -115,12 +115,26 @@ with exact consumed outputs can still be slower. Slicing saved Prefill operands
 into short rows is an EP proxy, not an actual Decode capture. Extra CPU metadata
 inspection invalidates its timing as an uninstrumented baseline.
 
+Reproduce the communication quantizer before diagnosing a replay/capture gap.
+A module-entry BF16 tensor may be quantized to FP8 inside the normal dispatcher.
+Transport the native quantized tensor and scales, and pass the received scales
+to scatter. Direct BF16 dispatch is a different proxy even with identical
+expert IDs and checkpoint weights. Keep its results, but label that scope and
+rerun the relevant numerical and timing controls through the native path.
+
 When cropping padded rows, preserve the admitted output tile policy separately
 from the logical row count. Shrinking M must not silently change BN and its
 floating-point layout. Validate ownership/contiguity before cropping and compare
 valid expert values, canonical contributions and final outputs; unused padding
 need not match. Track new shape-specialization compilation separately from hot
 kernel timings and include metadata transfer costs in the measured path.
+
+Validate metadata ownership helpers under the framework's actual execution
+mode. PyTorch inference tensors do not expose a version counter: a plan that
+reads `tensor._version` can pass ordinary eager tests and fail during inference.
+An explicitly owned tracked clone may be a remedy, but include its cost and
+rerun the real runner path before admitting it. Do not replace request ownership
+with process-global metadata caches or assume pointer identity proves lifetime.
 
 For model profiles, retain the runtime generation, rank, input/workload and raw
 trace hashes. Kernel durations exclude CPU dispatch and surrounding modules;
