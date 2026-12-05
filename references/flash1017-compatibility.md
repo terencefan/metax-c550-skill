@@ -296,3 +296,30 @@ runner's empty branch; a zero-sized custom CUDA launch may fail even though
 normal nonempty shapes work. Keep CUDA graphs disabled for CPU routing-metadata
 staging. Recheck full serving, output quality, cache continuation, memory peaks
 and representative concurrency before admitting this path.
+
+## Check actual hook execution and cache isolation
+
+In the inspected DSV4.1 vendor path, `_forward_layers_hc_pre_from_prev`
+invokes a decoder layer's `forward_hc_pre_from_prev` directly. A forward hook
+registered on the whole decoder layer does not observe that call because it
+bypasses `nn.Module.__call__`. Successful registration and a toy dispatcher test
+do not establish full-model coverage. Check actual captured sample counts.
+The inspected attention and MoE child modules still use module calls; inspect
+the exact installed source before choosing those as diagnostic targets.
+Hyper-connection residual states can be 3D or 4D. Capture bounded rows and bytes,
+disarm probes outside the diagnostic, and exclude CPU-synchronized captures
+from performance conclusions. Zero samples are a failed instrumentation gate,
+not evidence that two execution paths match.
+
+For an isolated, owned Mooncake Store, a successful `remove_all(force=False)`
+RPC with return value zero does not prove that no keys remain. In-flight writes
+and leases can retain objects. Flush the idle model caches, check the live
+Master key count, and require verified empty state before claiming a cold-cache
+comparison. Preserve lease checks; do not force-remove active KV merely to make
+a diagnostic pass. Record the before/after count and any bounded waiting.
+
+Keep cache comparisons within the same generated history and producer state.
+A new generation's passing continuation, a newly prefetched prefix, or a stable
+component-level GEMM/collective test does not explain an earlier full-model
+resident/restored mismatch. Preserve the original failure and distinguish
+repeatability, actual Store-pressure recovery and complete agent rollout gates.
