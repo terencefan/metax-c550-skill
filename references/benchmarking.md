@@ -112,6 +112,19 @@ nested CPU event durations are inclusive and cannot be added to their children.
 Overlapping GPU intervals need separate sum and union accounting, neither of
 which by itself supplies exclusive critical-path attribution.
 
+Bound profiling by role and elapsed time as well as step count. In some vendor
+builds, `num_steps=1` stops only at a later forward: a single Prefill batch can
+leave Python-stack collection recording idle work while Decode exports its own
+trace. Stop each role promptly after its intended work, and enable stacks only
+when they are needed. Trace serialization can outlive the HTTP client's timeout.
+Inspect the same scheduler PID and thread plus file growth before judging it
+terminal; a timed-out observer is not a reason to restart the model. An already
+auto-stopped profiler may return a generic HTTP 500 while its server traceback
+says profiling is inactive. Preserve that response and verify the precise server
+error rather than accepting arbitrary 500s as successful cleanup. Positive file
+size is insufficient: require stable files, valid gzip footer/JSON and hashes.
+Stream large traces instead of loading the whole event tree into host memory.
+
 The Engram gather kernel can read either device or mapped-host pointers. Its
 name alone does not establish host placement: corroborate the original runtime
 layout or captured pointer ownership. Gather timing includes masked row access,
