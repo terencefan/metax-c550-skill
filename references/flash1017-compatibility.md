@@ -329,6 +329,24 @@ nested `text_config` in multimodal checkpoints. Do not assume that the first
 Engram layer is layer0. Compare requested hook targets with the registered set;
 a mostly matched list can still omit the component under investigation.
 
+Forward hooks registered without `with_kwargs` see positional arguments only.
+An expert module can receive both hidden states and its `TopKOutput` through
+keyword arguments, so an empty captured input list is not evidence of identical
+inputs. Use the installed API's keyword-aware hooks, or a warmup-installed
+pre-hook that keeps references only, followed by bounded post-return copies.
+Keep registration idempotent and clear retained references. A post-return
+snapshot does not independently prove that input storage was unchanged during
+the operation; correlate it with upstream fingerprints before treating it as
+an input replay oracle. Serialize tensors and metadata, not model/batch objects.
+
+A TP0 trace establishes only the observed rank's coverage. Global Prefill
+chunks can be partitioned before MoE, so inspect actual local tensor shapes
+when choosing collective test sizes or mapping row indices. If other ranks
+can affect the result, compare their inputs, routing weights/IDs and outputs
+with explicit rank, module and chunk identities. State both per-rank and
+aggregate capture budgets when expanding coverage; a larger synthetic message
+or stable TP0 routing is not proof of the full distributed expert pipeline.
+
 A matching last-row sample does not establish equality of all context rows.
 When narrowing a cold-path mismatch, compare bounded full-tensor fingerprints
 at meaningful boundaries such as the attention input, Q, logical indices and
