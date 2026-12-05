@@ -106,6 +106,22 @@ size. A tile that helps a padded large-M case can regress a small-M case. Keep
 warmup/compilation separate, retain individual timing samples, and do not infer
 model speedup from an isolated GEMM ratio.
 
+A native EP segment can contain many aligned padding rows while only a prefix is
+consumed by the routing/combine map. Record both segment spans and owned output
+rows before attributing a GEMM cost to logical batch size. A large fraction of
+empty tiles does not prove that masking is faster: measure mask construction,
+bounds-validation synchronization, staging and compute together. A candidate
+with exact consumed outputs can still be slower. Slicing saved Prefill operands
+into short rows is an EP proxy, not an actual Decode capture. Extra CPU metadata
+inspection invalidates its timing as an uninstrumented baseline.
+
+When cropping padded rows, preserve the admitted output tile policy separately
+from the logical row count. Shrinking M must not silently change BN and its
+floating-point layout. Validate ownership/contiguity before cropping and compare
+valid expert values, canonical contributions and final outputs; unused padding
+need not match. Track new shape-specialization compilation separately from hot
+kernel timings and include metadata transfer costs in the measured path.
+
 For model profiles, retain the runtime generation, rank, input/workload and raw
 trace hashes. Kernel durations exclude CPU dispatch and surrounding modules;
 nested CPU event durations are inclusive and cannot be added to their children.

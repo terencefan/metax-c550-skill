@@ -65,3 +65,19 @@ the first KV chunk arrives. Compare its installed timeout and runtime environmen
 with observed queueing and TTFT before blaming physical RDMA bandwidth. Keep the
 inner wait finite and consistent with the requested outer deadline. Changing this
 setting does not prove a performance fix or justify changing acceptance deadlines.
+
+
+## Benchmark entry readiness after a service rollover
+
+A temporary Kubernetes port-forward can outlive an apparently healthy Service
+selection and reset its first new connection after a Pod replacement. A running
+local PID or listening socket alone is not an end-to-end route check. Before
+starting a full rollout, confirm the current Router Pod/rollout, the owned
+forward PID/start ticks and listener, and a stable application-level health
+window. Keep connection failures in the evidence. Missing-auth checks should
+still reject access; a 200 response is an authentication failure, not readiness.
+
+Health polling/reconnection is distinct from replaying a model request. Preserve
+zero inference retries when required. If an entry preflight fails before any
+formal trial, retain it as a failed preflight and use a separately identified
+attempt after the route is verified; do not rewrite it as a successful trial.
