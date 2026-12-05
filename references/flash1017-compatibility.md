@@ -230,8 +230,14 @@ converting the clock twice corrupts cross-host timing. Test both streaming and
 nonstreaming paths, including a request completed in its first output batch.
 
 For verification-weighted acceptance length, divide live committed-token counter
-rates by live request-verification counter rates. Weight a forward by its actual
-request batch size. A time-average of acceptance gauges and a generation/finished-
+rates by live request-verification counter rates from the same KV-settlement
+events. Use grammar-retained lengths including bonus, before EOS/output-limit
+emission trimming. Exclude retired rows, include zero-token grammar settlements,
+and let only the TP/CP reporting leader count each attention-DP shard. Raw batch
+size can include retired rows and must not replace the settled population.
+Export accepted-length integer occurrences with zero baselines and actual verify
+width; these are not cumulative histogram buckets.
+A time-average of acceptance gauges and a generation/finished-
 request verification ratio have different semantics. Deduplicate TP reports.
 Use 15-minute counter windows for rates and ratios, 15-minute time means for
 gauges, and merged 15-minute histogram buckets for percentiles; do not average
