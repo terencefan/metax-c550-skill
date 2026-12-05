@@ -120,3 +120,11 @@ AllReduce and the rest of the Engram module. Without event-level logical token
 counts, owned rows and cache/page state, do not convert it to per-token physical
 bandwidth or cold-memory latency. Historical profiled timings do not replace a
 current-generation workload measurement.
+
+Keep L3 object replication, TP storage ownership and read amplification separate.
+A rank-replicated pool can use one shared key and a TP0-only offload owner while
+all TP ranks still read that object into their respective GPU caches. In some
+DirectLinker versions, `enable_linker_mla_dedup` controls leader-read/broadcast,
+not the existing single-owner write path. Verify the installed source, pool
+geometry, key suffixes and runtime owner logs before multiplying storage capacity
+or claiming a network saving; newer per-pool sharing formats can differ.
